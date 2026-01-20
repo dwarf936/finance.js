@@ -38,13 +38,32 @@ function seekZero(fn) {
   while (fn(x) < 0) {
     x -= 0.01
   }
-  return x + 0.01;
+  
+  // At this point, x gives positive NPV, x + 0.01 gives negative NPV
+  // Find which one is closer to zero
+  var npvPos = fn(x);
+  var npvNeg = fn(x + 0.01);
+  
+  // Return the value that gives NPV closest to zero
+  if (Math.abs(npvPos) < Math.abs(npvNeg)) {
+    return x;
+  } else {
+    return x + 0.01;
+  }
 }
 
 // Internal Rate of Return (IRR)
-Finance.prototype.IRR = function(cfs) {
-  var depth = cfs.depth;
-  var args = cfs.cashFlow;
+Finance.prototype.IRR = function() {
+  var depth, args;
+  // Check if first argument is an object (backward compatibility format)
+  if (typeof arguments[0] === 'object' && arguments[0] !== null) {
+    depth = arguments[0].depth;
+    args = arguments[0].cashFlow;
+  } else {
+    // Multiple arguments format as shown in README
+    depth = 10000; // Default depth value
+    args = Array.prototype.slice.call(arguments);
+  }
   var numberOfTries = 1;
   // Cash flow values must contain at least one positive value and one negative value
   var positive, negative;

@@ -28,7 +28,7 @@ describe('FinanceJS', function() {
     cal.NPV(10, -500000, 200000, 300000, 200000).should.equal(80015.03);
   });
 
-  it('should compute IRR', function() {
+  it('should compute IRR with object format', function() {
     var data = {
       depth : 10000,
       cashFlow : [-6, 297, 307]
@@ -36,6 +36,12 @@ describe('FinanceJS', function() {
     var irr = cal.IRR(data);
     // should be ~4951.29
     (irr).should.be.within(4951, 4952);
+  });
+
+  it('should compute IRR with multiple arguments format', function() {
+    var irr = cal.IRR(-500000, 200000, 300000, 200000);
+    // should be ~18.82 as shown in README
+    (irr).should.be.within(18.81, 18.83);
   });
 
   it('should compute PP for even cash flows', function() {
