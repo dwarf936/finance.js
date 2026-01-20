@@ -29,27 +29,48 @@ Finance.prototype.NPV = function (rate) {
   return Math.round(npv * 100) / 100;
 };
 
-// seekZero seeks the zero point of the function fn(x), accurate to within x \pm 0.01. fn(x) must be decreasing with x.
+// seekZero uses bisection method to find the zero point of the function fn(x) with higher precision.
+// fn(x) must be a continuous, decreasing function that crosses zero.
 function seekZero(fn) {
-  var x = 1;
-  while (fn(x) > 0) {
-    x += 1;
-  }
-  while (fn(x) < 0) {
-    x -= 0.01
+  // Find initial upper bound where fn(x) becomes negative
+  var upper = 1;
+  try {
+    while (fn(upper) > 0) {
+      upper += 1;
+    }
+  } catch (e) {
+    throw e; // Propagate the depth exceeded error
   }
   
-  // At this point, x gives positive NPV, x + 0.01 gives negative NPV
-  // Find which one is closer to zero
-  var npvPos = fn(x);
-  var npvNeg = fn(x + 0.01);
+  // Initial lower bound
+  var lower = upper - 1;
   
-  // Return the value that gives NPV closest to zero
-  if (Math.abs(npvPos) < Math.abs(npvNeg)) {
-    return x;
-  } else {
-    return x + 0.01;
+  // Precision target (0.0001% accuracy)
+  var precision = 0.000001;
+  var maxIterations = 100;
+  var iterations = 0;
+  
+  // Bisection method with proper error handling
+  try {
+    while (upper - lower > precision && iterations < maxIterations) {
+      iterations++;
+      var mid = (upper + lower) / 2;
+      var midNpv = fn(mid);
+      
+      if (Math.abs(midNpv) < precision) {
+        return mid; // Found sufficient precision
+      } else if (midNpv > 0) {
+        lower = mid;
+      } else {
+        upper = mid;
+      }
+    }
+  } catch (e) {
+    throw e; // Propagate any errors from fn(x)
   }
+  
+  // Return the best estimate (midpoint of final interval)
+  return (upper + lower) / 2;
 }
 
 // Internal Rate of Return (IRR)
