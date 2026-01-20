@@ -29,22 +29,32 @@ Finance.prototype.NPV = function (rate) {
   return Math.round(npv * 100) / 100;
 };
 
-// seekZero seeks the zero point of the function fn(x), accurate to within x \pm 0.01. fn(x) must be decreasing with x.
+// seekZero seeks the zero point of the function fn(x), accurate to within x \pm 0.001. fn(x) must be decreasing with x.
 function seekZero(fn) {
   var x = 1;
   while (fn(x) > 0) {
     x += 1;
   }
+  // Use smaller step size for better precision
+  var step = 0.001;
   while (fn(x) < 0) {
-    x -= 0.01
+    x -= step
   }
-  return x + 0.01;
+  return x + step;
 }
 
 // Internal Rate of Return (IRR)
-Finance.prototype.IRR = function(cfs) {
-  var depth = cfs.depth;
-  var args = cfs.cashFlow;
+Finance.prototype.IRR = function() {
+  var depth, args;
+  // Check if first argument is an object (old API style)
+  if (typeof arguments[0] === 'object' && arguments[0] !== null) {
+    depth = arguments[0].depth;
+    args = arguments[0].cashFlow;
+  } else {
+    // Multiple arguments style (new API style)
+    depth = 10000; // Default depth
+    args = Array.prototype.slice.call(arguments);
+  }
   var numberOfTries = 1;
   // Cash flow values must contain at least one positive value and one negative value
   var positive, negative;
